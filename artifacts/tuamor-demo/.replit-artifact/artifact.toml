@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/"
+title = "TuAmor"
+description = "Demo interativa do aplicativo de celular TuAmor: 1 gesto pequeno por dia para cuidar do relacionamento, com a casinha de barro do João-de-barro crescendo em camadas ao longo de 7 dias e uma jornada de 30 dias em 5 fases."
+version = "1.0.0"
+id = "artifacts/tuamor-demo"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/" ]
+localPort = 24301
+
+[services.development]
+run = "pnpm --filter @workspace/tuamor-demo run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tuamor-demo", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/tuamor-demo", "run", "serve" ]
+
+[services.env]
+PORT = "24301"
+BASE_PATH = "/"
