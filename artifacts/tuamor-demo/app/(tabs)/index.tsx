@@ -64,6 +64,19 @@ export default function HojeScreen() {
   const currentDimension = DIMENSIONS[currentLetter];
   const dateLabel = getFormattedPortugueseDate();
 
+  const greetingText = (() => {
+    if (completedToday) {
+      return `Oi, ${userName}. Sua casinha ganhou mais uma camada.`;
+    }
+    if (day === 1) {
+      return `Oi, ${userName}. Hoje começa a sua casinha.`;
+    }
+    if (day >= 7) {
+      return `Oi, ${userName}. A chama da sua casinha acendeu.`;
+    }
+    return `Oi, ${userName}. Sua casinha cresceu ontem.`;
+  })();
+
   const handleOpenGesture = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     router.push('/gesto');
@@ -119,11 +132,7 @@ export default function HojeScreen() {
         {/* Date & greeting */}
         <View style={styles.greetingBlock}>
           <Text style={styles.dateText}>{dateLabel}</Text>
-          <Text style={styles.greetingTitle}>
-            {completedToday
-              ? `Oi, ${userName}. Sua casinha ganhou mais uma camada.`
-              : `Oi, ${userName}. Sua casinha cresceu ontem.`}
-          </Text>
+          <Text style={styles.greetingTitle}>{greetingText}</Text>
         </View>
 
         {/* Casinha progress card */}
@@ -213,9 +222,9 @@ export default function HojeScreen() {
           </View>
         </View>
 
-        {/* Sua semana TUAMOR */}
+        {/* Sua semana TuAmor */}
         <View style={styles.weekSection}>
-          <Text style={styles.sectionLabel}>Sua semana TUAMOR</Text>
+          <Text style={styles.sectionLabel}>Sua semana TuAmor</Text>
           <View style={styles.lettersRow}>
             {TUAMOR_LETTERS.map((letter, idx) => {
               const isLit = idx < litLettersCount;

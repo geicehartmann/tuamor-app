@@ -14,7 +14,7 @@ import * as Haptics from 'expo-haptics';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import colors, { FONTS } from '@/constants/colors';
 import { BRAND_IMAGES } from '@/data/tuamorData';
-import { useTuAmor } from '@/context/TuAmorContext';
+import { INITIAL_DEMO_DAY, useTuAmor } from '@/context/TuAmorContext';
 
 const c = colors.light;
 
@@ -27,6 +27,8 @@ export default function PerfilScreen() {
     streakDays,
     affectionPoints,
     selectedPlan,
+    neighborsReady,
+    earnedMonthsThisYear,
     setDemoDay,
     resetDemo,
   } = useTuAmor();
@@ -37,6 +39,11 @@ export default function PerfilScreen() {
   const handleOpenDay8 = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     router.push('/dia-8');
+  };
+
+  const handleOpenVizinhanca = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    router.push('/vizinhanca');
   };
 
   const handleReset = () => {
@@ -93,6 +100,30 @@ export default function PerfilScreen() {
             </Text>
           </View>
         </View>
+
+        {/* Vizinhança card */}
+        <Pressable
+          testID="vizinhanca-perfil-card"
+          onPress={handleOpenVizinhanca}
+          style={({ pressed }) => [
+            styles.demoActionRow,
+            pressed && styles.pressed,
+          ]}
+        >
+          <View style={styles.demoIconWrap}>
+            <Feather name="home" size={18} color={c.brick} />
+          </View>
+          <View style={styles.demoActionCopy}>
+            <Text style={styles.demoActionTitle}>
+              Vizinhança: ganhe Premium
+            </Text>
+            <Text style={styles.demoActionSub}>
+              {neighborsReady} de 3 casinhas · {earnedMonthsThisYear} de 3 meses
+              este ano
+            </Text>
+          </View>
+          <Feather name="chevron-right" size={18} color={c.mutedForeground} />
+        </Pressable>
 
         {/* About TuAmor */}
         <View style={styles.infoCard}>
@@ -170,7 +201,7 @@ export default function PerfilScreen() {
           >
             <Feather name="rotate-ccw" size={16} color={c.mutedForeground} />
             <Text style={styles.resetBtnText}>
-              Reiniciar demo para o Dia 4
+              Reiniciar demo para o Dia {INITIAL_DEMO_DAY}
             </Text>
           </Pressable>
         </View>

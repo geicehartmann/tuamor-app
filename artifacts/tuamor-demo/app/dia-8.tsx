@@ -81,6 +81,11 @@ export default function Dia8Screen() {
     router.back();
   };
 
+  const handleOpenVizinhanca = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    router.push('/vizinhanca');
+  };
+
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
@@ -152,7 +157,7 @@ export default function Dia8Screen() {
         <View style={styles.freeCard}>
           <Text style={styles.freeTitle}>Gratuito</Text>
           <Text style={styles.freeDesc}>
-            Um gesto a cada 3 dias. A casinha fica pausada.
+            Um gesto a cada 3 dias. A casinha cresce devagar.
           </Text>
         </View>
 
@@ -185,6 +190,19 @@ export default function Dia8Screen() {
             ]}
           >
             <Text style={styles.freeLinkText}>Continuar no gratuito</Text>
+          </Pressable>
+
+          <Pressable
+            testID="dia-8-vizinhanca-link"
+            onPress={handleOpenVizinhanca}
+            style={({ pressed }) => [
+              styles.freeLinkBtn,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text style={styles.inviteLinkText}>
+              Ou chame 3 casais e ganhe 1 mês de Premium
+            </Text>
           </Pressable>
 
           <Text style={styles.footerNote}>
@@ -383,6 +401,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: c.darkText,
     textDecorationLine: 'underline',
+  },
+  inviteLinkText: {
+    fontFamily: FONTS.sansMedium,
+    fontSize: 13,
+    color: LETTER_COLORS.U,
+    textDecorationLine: 'underline',
+    textAlign: 'center',
   },
   footerNote: {
     fontFamily: FONTS.sans,

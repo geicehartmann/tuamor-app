@@ -59,6 +59,14 @@ function RootLayoutNav() {
           contentStyle: { backgroundColor: colors.light.darkBg },
         }}
       />
+      <Stack.Screen
+        name="vizinhanca"
+        options={{
+          headerShown: false,
+          animation: 'slide_from_right',
+          contentStyle: { backgroundColor: colors.light.background },
+        }}
+      />
     </Stack>
   );
 }

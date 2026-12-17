@@ -303,6 +303,8 @@ export const JOURNEY_PHASES: JourneyPhase[] = [
 export const FEELING_OPTIONS = ['Leve', 'Gostoso', 'Difícil, mas fiz'] as const;
 export type FeelingOption = (typeof FEELING_OPTIONS)[number];
 
+export const INVITE_LINK = 'https://tuamor.app/convite/ana';
+
 export function buildWhatsAppGestureUrl(gestureText: string): string {
   const clean = gestureText.replace(/\.$/, '');
   const message = `Hoje eu quero cuidar de nós com um gesto pequeno: ${clean}. Topa?`;
@@ -311,6 +313,15 @@ export function buildWhatsAppGestureUrl(gestureText: string): string {
 
 export async function openWhatsAppWithGesture(gestureText: string): Promise<void> {
   const url = buildWhatsAppGestureUrl(gestureText);
+  await Linking.openURL(url);
+}
+
+export function buildInviteMessage(): string {
+  return `Estou usando o TuAmor, um app que ajuda a cuidar da relação com um gesto por dia. Pelo meu convite você ganha 14 dias de Premium grátis: ${INVITE_LINK}`;
+}
+
+export async function openWhatsAppWithInvite(): Promise<void> {
+  const url = `https://wa.me/?text=${encodeURIComponent(buildInviteMessage())}`;
   await Linking.openURL(url);
 }
 

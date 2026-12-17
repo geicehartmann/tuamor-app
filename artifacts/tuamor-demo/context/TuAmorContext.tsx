@@ -8,7 +8,9 @@ import {
   GestureItem,
 } from '@/data/tuamorData';
 
-const STORAGE_KEY = '@tuamor_demo_state_v1';
+const STORAGE_KEY = '@tuamor_demo_state_v2';
+export const INITIAL_DEMO_DAY = 4;
+export const MAX_FREE_MONTHS_PER_YEAR = 3;
 
 export interface CompletedGestureRecord {
   id: string;
@@ -27,11 +29,13 @@ interface PersistedState {
   lastFeeling: FeelingOption;
   completedHistory: CompletedGestureRecord[];
   selectedPlan: 'premium' | 'free' | null;
+  neighborsReady: number;
+  earnedMonthsThisYear: number;
 }
 
 const INITIAL_STATE: PersistedState = {
-  day: 4,
-  streakDays: 4,
+  day: INITIAL_DEMO_DAY,
+  streakDays: INITIAL_DEMO_DAY,
   affectionPoints: 120,
   completedToday: false,
   gestureIndices: { T: 0, U: 0, A: 0, M: 0, O: 0, R: 0 },
@@ -60,6 +64,8 @@ const INITIAL_STATE: PersistedState = {
     },
   ],
   selectedPlan: null,
+  neighborsReady: 1,
+  earnedMonthsThisYear: 0,
 };
 
 interface TuAmorContextValue {
@@ -75,11 +81,18 @@ interface TuAmorContextValue {
   completedHistory: CompletedGestureRecord[];
   selectedPlan: 'premium' | 'free' | null;
   lastPointsEarned: number;
+  neighborsReady: number;
+  earnedMonthsThisYear: number;
   swapGesture: (letter?: TuAmorLetter) => void;
   completeCurrentGesture: () => void;
   setLastFeeling: (feeling: FeelingOption) => void;
   setSelectedPlan: (plan: 'premium' | 'free') => void;
   setDemoDay: (newDay: number) => void;
+  addSimulatedNeighbor: () => {
+    completedRound: boolean;
+    reachedLimit: boolean;
+  };
+  resetNeighborsAfterCelebration: () => void;
   resetDemo: () => void;
   getGestureForLetter: (letter: TuAmorLetter) => GestureItem;
 }
@@ -131,8 +144,6 @@ export function TuAmorProvider({ children }: { children: React.ReactNode }) {
 
   const currentGesture = getGestureForLetter(currentLetter);
 
-  // On Day 4 (initial): T, U, A are lit (3 letters, A highlighted).
-  // On Day 5 (after completing Day 4): T, U, A, M are lit (4 letters, M highlighted).
   const litLettersCount = useMemo(() => {
     if (state.day <= 1) return 1;
     if (state.day === 2) return 2;
@@ -213,8 +224,48 @@ export function TuAmorProvider({ children }: { children: React.ReactNode }) {
       day: clamped,
       streakDays: clamped,
       affectionPoints: 60 + clamped * 15,
-      completedToday: clamped > 4,
+      completedToday: false,
     }));
+  };
+
+  const addSimulatedNeighbor = () => {
+    if (state.earnedMonthsThisYear >= MAX_FREE_MONTHS_PER_YEAR) {
+      return { completedRound: false, reachedLimit: true };
+    }
+    const nextNeighbors = Math.min(3, state.neighborsReady + 1);
+    const completedRound = nextNeighbors >= 3;
+    const nextMonths = completedRound
+      ? Math.min(MAX_FREE_MONTHS_PER_YEAR, state.earnedMonthsThisYear + 1)
+      : state.earnedMonthsThisYear;
+    const reachedLimit = nextMonths >= MAX_FREE_MONTHS_PER_YEAR;
+
+    setState((prev) => {
+      if (prev.earnedMonthsThisYear >= MAX_FREE_MONTHS_PER_YEAR) return prev;
+      const updatedNeighbors = Math.min(3, prev.neighborsReady + 1);
+      const finished = updatedNeighbors >= 3;
+      const updatedMonths = finished
+        ? Math.min(MAX_FREE_MONTHS_PER_YEAR, prev.earnedMonthsThisYear + 1)
+        : prev.earnedMonthsThisYear;
+      return {
+        ...prev,
+        neighborsReady: updatedNeighbors,
+        earnedMonthsThisYear: updatedMonths,
+      };
+    });
+
+    return { completedRound, reachedLimit };
+  };
+
+  const resetNeighborsAfterCelebration = () => {
+    setState((prev) => {
+      if (prev.earnedMonthsThisYear >= MAX_FREE_MONTHS_PER_YEAR) {
+        return prev;
+      }
+      return {
+        ...prev,
+        neighborsReady: 0,
+      };
+    });
   };
 
   const resetDemo = () => {
@@ -235,11 +286,15 @@ export function TuAmorProvider({ children }: { children: React.ReactNode }) {
     completedHistory: state.completedHistory,
     selectedPlan: state.selectedPlan,
     lastPointsEarned: 15,
+    neighborsReady: state.neighborsReady,
+    earnedMonthsThisYear: state.earnedMonthsThisYear,
     swapGesture,
     completeCurrentGesture,
     setLastFeeling,
     setSelectedPlan,
     setDemoDay,
+    addSimulatedNeighbor,
+    resetNeighborsAfterCelebration,
     resetDemo,
     getGestureForLetter,
   };
