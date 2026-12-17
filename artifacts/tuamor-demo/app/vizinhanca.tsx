@@ -199,7 +199,7 @@ export default function VizinhancaScreen() {
           <Text style={styles.eyebrow}>Indique o TuAmor</Text>
           <Text style={styles.title}>Sua vizinhança</Text>
           <Text style={styles.description}>
-            A cada 3 casais que começarem a usar o TuAmor pelo seu convite, você
+            A cada 3 pessoas que começarem a usar o TuAmor pelo seu convite, você
             ganha 1 mês de Premium. Até 3 meses por ano.
           </Text>
         </View>

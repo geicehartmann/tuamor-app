@@ -201,7 +201,7 @@ export default function Dia8Screen() {
             ]}
           >
             <Text style={styles.inviteLinkText}>
-              Ou chame 3 casais e ganhe 1 mês de Premium
+              Ou chame 3 pessoas e ganhe 1 mês de Premium
             </Text>
           </Pressable>
 
